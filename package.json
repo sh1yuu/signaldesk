@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy && wrangler pages deploy --cwd pages --branch main",
+    "deploy:api": "wrangler deploy",
+    "deploy:web": "wrangler pages deploy --cwd pages --branch main",
     "worker:dev": "wrangler dev --ip 0.0.0.0",
     "typegen": "wrangler types",
     "test": "tsx --test tests/*.test.ts"

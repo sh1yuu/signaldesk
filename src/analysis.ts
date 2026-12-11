@@ -1,4 +1,5 @@
 import type { Analysis, Feedback, Theme } from './types';
+import type { Language } from './i18n';
 export function extractModelJson(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || !('response' in raw)) throw new Error('Missing model response.');
   const response = raw.response;
@@ -23,6 +24,10 @@ export function validateAnalysis(raw: unknown, feedback: Feedback[]): Analysis {
   });
   return { summary: value.summary, themes, mode: 'live' };
 }
-export function makeReport(analysis: Analysis, feedback: Feedback[]): string {
-  return `# Signaldesk feedback brief\n\n${analysis.mode === 'sample' ? 'Saved AI example. All sample feedback is fictional.' : 'AI-generated draft. Review against the original feedback.'}\n\n${analysis.summary}\n\n${analysis.themes.map(t => `## ${t.title}\n${t.summary}\n\nSuggested next step: ${t.action}\n\n${t.evidence.map(id => `- [${id}] ${feedback.find(f => f.id === id)?.text ?? 'Source unavailable'}`).join('\n')}`).join('\n\n')}\n`;
+export function makeReport(analysis: Analysis, feedback: Feedback[], language: Language = 'en'): string {
+  const ru = language === 'ru';
+  const provenance = analysis.mode === 'sample'
+    ? ru ? 'Сохранённый AI-пример · перевод. Все демонстрационные отзывы вымышлены.' : 'Saved AI example. All sample feedback is fictional.'
+    : ru ? 'Черновик, созданный AI. Проверьте выводы по исходным отзывам.' : 'AI-generated draft. Review against the original feedback.';
+  return `# Signaldesk — ${ru ? 'бриф по отзывам' : 'feedback brief'}\n\n${provenance}\n\n${analysis.summary}\n\n${analysis.themes.map(t => `## ${t.title}\n${t.summary}\n\n${ru ? 'Возможный следующий шаг' : 'Suggested next step'}: ${t.action}\n\n${t.evidence.map(id => `- [${id}] ${feedback.find(f => f.id === id)?.text ?? (ru ? 'Источник недоступен' : 'Source unavailable')}`).join('\n')}`).join('\n\n')}\n`;
 }

@@ -2,6 +2,17 @@
 
 **Less noise. More direction.** A focused customer-feedback workspace with evidence-linked insights, a small action board and live AI analysis.
 
+**Live demo:** https://signaldesk-5xp.pages.dev
+
+## Как пользоваться
+
+1. Откройте готовый пример: выберите тему и проверьте выводы по исходным цитатам. Данные вымышлены; русский пример — перевод сохранённого настоящего AI-разбора.
+2. Для своих данных нажмите «Добавить отзывы», вставьте 2–20 отзывов, каждый с новой строки, и запустите AI-анализ. Не используйте конфиденциальные данные.
+3. Внутри темы нажмите «Добавить задачу». На «Доске задач» доступны статусы «В планах», «В работе» и «Готово».
+4. Кнопка «Скачать бриф» выгружает Markdown с выводами и цитатами. При исчерпании живого лимита готовый пример остаётся доступен.
+
+РУ/EN меняет язык интерфейса и язык следующего живого анализа, а кнопка солнца/луны — тему оформления. Выбор и рабочие данные сохраняются в браузере. Переключение языка не переводит ранее сгенерированные пользовательские результаты.
+
 ## Honest provenance
 
 This is a portfolio case study built by Mikhail Shukanov by directing an AI coding agent. It is not a client engagement. Sample feedback is fictional. The initial analysis is an actual Llama 3.3 70B response captured on 11 December 2026, saved with its evidence IDs; it is clearly labeled as a saved AI example, not a new live request. There are no claims of real users, revenue, time savings or business outcomes.
@@ -23,7 +34,7 @@ The pattern is current, not a claim of originality. [Dovetail Channels](https://
 
 ## Stack
 
-React 19, TypeScript, Tailwind CSS 4, Vite, Lucide icons, Cloudflare Workers static assets, Workers AI and a SQLite-backed Durable Object for the public demo budget. No credentials ship to the browser.
+React 19, TypeScript, Tailwind CSS 4, Vite, Lucide icons, Cloudflare Pages, Workers AI and a SQLite-backed Durable Object for the public demo budget. Pages serves the public site and forwards `/api/*` to the Worker through a private service binding. The legacy account-wide workers.dev address and preview URLs are disabled for this Worker only; other account projects are untouched. No credentials ship to the browser.
 
 ## Development
 
@@ -43,7 +54,7 @@ For frontend work: `npm run dev`. The saved example works without Cloudflare cre
 npm run deploy
 ```
 
-Deploy with Wrangler authenticated to the intended account (`CLOUDFLARE_API_TOKEN` and, if needed, `CLOUDFLARE_ACCOUNT_ID`). The first deployment creates the `DemoBudget` SQLite-backed Durable Object binding from the migration in `wrangler.jsonc`. No existing resources are replaced by this new Worker. Deployments are manual; CI only checks the code and does not need deployment secrets.
+Deploy with Wrangler authenticated to the intended account (`CLOUDFLARE_API_TOKEN` and, if needed, `CLOUDFLARE_ACCOUNT_ID`). The token needs Workers Scripts and Pages write permissions. `npm run deploy:api` updates the private Worker; `npm run deploy:web` uploads the existing build using `pages/wrangler.jsonc`. The first Worker deployment creates the `DemoBudget` SQLite-backed Durable Object binding from the migration in `wrangler.jsonc`. Deployments are manual; CI only checks the code and does not need deployment secrets. The initial Pages deployment used Cloudflare's authenticated API connection because the existing CLI token has Workers-only permissions.
 
 ## Checks and limitations
 
