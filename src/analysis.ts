@@ -1,0 +1,20 @@
+import type { Analysis, Feedback, Theme } from './types';
+export function parseFeedback(text: string): Feedback[] {
+  return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, i) => ({ id: `F${String(i + 1).padStart(2, '0')}`, text: line, source: 'Pasted note' }));
+}
+export function validateAnalysis(raw: unknown, feedback: Feedback[]): Analysis {
+  if (!raw || typeof raw !== 'object') throw new Error('The analysis format was invalid. Please try again.');
+  const value = raw as Record<string, unknown>;
+  if (typeof value.summary !== 'string' || value.summary.length > 800 || !Array.isArray(value.themes) || !value.themes.length || value.themes.length > 6) throw new Error('The analysis was incomplete. Please try again.');
+  const ids = new Set(feedback.map(f => f.id));
+  const themes: Theme[] = value.themes.map((item: unknown, i: number) => {
+    if (!item || typeof item !== 'object') throw new Error('Invalid theme.');
+    const t = item as Record<string, unknown>;
+    if (typeof t.title !== 'string' || !t.title.trim() || t.title.length > 160 || typeof t.summary !== 'string' || t.summary.length > 600 || typeof t.action !== 'string' || !t.action.trim() || t.action.length > 250 || !['Friction', 'Request', 'Delight'].includes(String(t.category)) || !Array.isArray(t.evidence) || !t.evidence.length || t.evidence.some(id => typeof id !== 'string' || !ids.has(id))) throw new Error('The AI returned a theme without valid source references. Please try again.');
+    return { id: `theme-${i}`, title: t.title, summary: t.summary, action: t.action, category: t.category as Theme['category'], evidence: [...new Set(t.evidence as string[])] };
+  });
+  return { summary: value.summary, themes, mode: 'live' };
+}
+export function makeReport(analysis: Analysis, feedback: Feedback[]): string {
+  return `# Signaldesk feedback brief\n\n${analysis.mode === 'sample' ? 'Curated sample analysis. All sample feedback is fictional.' : 'AI-generated draft. Review against the original feedback.'}\n\n${analysis.summary}\n\n${analysis.themes.map(t => `## ${t.title}\n${t.summary}\n\nSuggested next step: ${t.action}\n\n${t.evidence.map(id => `- [${id}] ${feedback.find(f => f.id === id)?.text ?? 'Source unavailable'}`).join('\n')}`).join('\n\n')}\n`;
+}
