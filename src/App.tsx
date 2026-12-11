@@ -54,7 +54,7 @@ export default function App() {
       const body = await response.json().catch(() => { throw new Error('Could not reach the analysis service. Your feedback is still here.'); });
       if (!response.ok) throw new Error(body.error || 'Analysis is unavailable. Please try again later.');
       const result = validateAnalysis(body, feedback);
-      setWorkspace(w => ({ ...w, analysis: result })); setTab('Insights'); setCategory('All themes'); setQuery(''); setNotice('Analysis ready. Review the original quotes before deciding.');
+      setWorkspace(w => w.feedback === feedback ? { ...w, analysis: result } : w); setTab('Insights'); setCategory('All themes'); setQuery(''); setNotice('Analysis ready. Review the original quotes before deciding.');
     } catch (e) { setError(e instanceof Error && e.name === 'TimeoutError' ? 'Analysis took too long. Your feedback is safe; please try again.' : e instanceof Error ? e.message : 'Something went wrong. Please try again.'); } finally { setBusy(false); }
   }
   function addAction(theme: Theme) { if (actions.some(a => a.id === theme.id)) { setTab('Action board'); setSelected(null); return; } setWorkspace(w => ({ ...w, actions: [...w.actions, { id: theme.id, title: theme.action, evidence: theme.evidence, status: 'Next up' }] })); setNotice('Added to your action board'); }
