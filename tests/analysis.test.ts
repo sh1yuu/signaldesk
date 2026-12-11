@@ -12,6 +12,9 @@ test('rejects hallucinated source IDs rather than displaying unsupported evidenc
 test('rejects incomplete and malformed AI output', () => {
   for (const raw of [null, {}, { summary: 'summary', themes: [] }, { ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], evidence: [] }] }, { ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], category: 'Uncertain' }] }]) assert.throws(() => validateAnalysis(raw, sampleFeedback));
 });
+test('rejects an array category instead of allowing a later UI crash', () => {
+  assert.throws(() => validateAnalysis({ ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], category: ['Friction'] }] }, sampleFeedback));
+});
 test('deduplicates valid references and exports the original evidence with an honest sample label', () => {
   const result = validateAnalysis({ ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], evidence: ['F01', 'F01'] }] }, sampleFeedback);
   assert.deepEqual(result.themes[0].evidence, ['F01']);

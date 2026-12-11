@@ -10,7 +10,7 @@ export function validateAnalysis(raw: unknown, feedback: Feedback[]): Analysis {
   const themes: Theme[] = value.themes.map((item: unknown, i: number) => {
     if (!item || typeof item !== 'object') throw new Error('Invalid theme.');
     const t = item as Record<string, unknown>;
-    if (typeof t.title !== 'string' || !t.title.trim() || t.title.length > 160 || typeof t.summary !== 'string' || t.summary.length > 600 || typeof t.action !== 'string' || !t.action.trim() || t.action.length > 250 || !['Friction', 'Request', 'Delight'].includes(String(t.category)) || !Array.isArray(t.evidence) || !t.evidence.length || t.evidence.some(id => typeof id !== 'string' || !ids.has(id))) throw new Error('The AI returned a theme without valid source references. Please try again.');
+    if (typeof t.title !== 'string' || !t.title.trim() || t.title.length > 160 || typeof t.summary !== 'string' || t.summary.length > 600 || typeof t.action !== 'string' || !t.action.trim() || t.action.length > 250 || (typeof t.category !== 'string' || !['Friction', 'Request', 'Delight'].includes(t.category)) || !Array.isArray(t.evidence) || !t.evidence.length || t.evidence.some(id => typeof id !== 'string' || !ids.has(id))) throw new Error('The AI returned a theme without valid source references. Please try again.');
     return { id: `theme-${i}`, title: t.title, summary: t.summary, action: t.action, category: t.category as Theme['category'], evidence: [...new Set(t.evidence as string[])] };
   });
   return { summary: value.summary, themes, mode: 'live' };
