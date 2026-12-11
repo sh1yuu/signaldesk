@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "signaldesk",
+  "workers_dev": false,
+  "preview_urls": false,
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-11",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "DemoBudget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DemoBudget"] }],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
