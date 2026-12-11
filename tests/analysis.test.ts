@@ -15,6 +15,12 @@ test('rejects incomplete and malformed AI output', () => {
 test('rejects an array category instead of allowing a later UI crash', () => {
   assert.throws(() => validateAnalysis({ ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], category: ['Friction'] }] }, sampleFeedback));
 });
+test('different suggestions at the same position have different stable identities', () => {
+  const first = validateAnalysis(sampleAnalysis, sampleFeedback);
+  const second = validateAnalysis({ ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], action: 'Try a different onboarding experiment' }] }, sampleFeedback);
+  assert.notEqual(first.themes[0].id, second.themes[0].id);
+  assert.equal(first.themes[0].id, validateAnalysis(sampleAnalysis, sampleFeedback).themes[0].id);
+});
 test('deduplicates valid references and exports the original evidence with an honest sample label', () => {
   const result = validateAnalysis({ ...sampleAnalysis, themes: [{ ...sampleAnalysis.themes[0], evidence: ['F01', 'F01'] }] }, sampleFeedback);
   assert.deepEqual(result.themes[0].evidence, ['F01']);
