@@ -4,7 +4,7 @@
 
 ## Honest provenance
 
-This is a portfolio case study built by Mikhail Shukanov by directing an AI coding agent. It is not a client engagement. Sample feedback is fictional, and the initial sample analysis is explicitly curated rather than presented as a live model result. There are no claims of real users, revenue, time savings or business outcomes.
+This is a portfolio case study built by Mikhail Shukanov by directing an AI coding agent. It is not a client engagement. Sample feedback is fictional. The initial analysis is an actual Llama 3.3 70B response captured on 11 December 2026, saved with its evidence IDs; it is clearly labeled as a saved AI example, not a new live request. There are no claims of real users, revenue, time savings or business outcomes.
 
 ## The workflow
 
@@ -13,7 +13,7 @@ This is a portfolio case study built by Mikhail Shukanov by directing an AI codi
 3. Open any theme to inspect the original source notes. Referenced IDs are validated server-side; semantic accuracy still requires human review.
 4. Save suggested explorations to an action board, move them through three statuses, and export a Markdown brief with the original evidence.
 
-Notes, analysis and actions persist in browser local storage, not a cloud database. They are sent to Cloudflare only when the user requests live analysis. Do not submit sensitive information. The public demo allows 10 live requests per UTC day across all visitors and one per minute per IP. A Durable Object atomically reserves this budget before inference; failed inference attempts count too. The curated sample, evidence, board and export remain usable when the AI service or quota is unavailable.
+Notes, analysis and actions persist in browser local storage, not a cloud database. They are sent to Cloudflare only when the user requests live analysis. Do not submit sensitive information. The public demo allows 10 live requests per UTC day across all visitors and one per minute per IP. A Durable Object atomically reserves this budget before inference; failed inference attempts count too. A read-only status endpoint tells new visitors when today's limit is used up. The saved AI example, evidence, board and export remain usable without inference. Custom notes are never silently replaced: a saved-example preview and export are available, with confirmation before restoring the full example workspace.
 
 ## Why this project
 
@@ -37,7 +37,7 @@ npm test
 npx tsc -p tsconfig.worker.json
 ```
 
-For frontend work: `npm run dev`. The curated workspace works without Cloudflare credentials. For full-stack development, build first and run `npm run worker:dev`; this serves the built assets. AI bindings require Cloudflare authentication/remote access. Vite proxies `/api` to port 8787 when both servers run.
+For frontend work: `npm run dev`. The saved example works without Cloudflare credentials. For full-stack development, build first and run `npm run worker:dev`; this serves the built assets. AI bindings require Cloudflare authentication/remote access. Vite proxies `/api` to port 8787 when both servers run.
 
 ```sh
 npm run deploy

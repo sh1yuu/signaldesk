@@ -1,10 +1,14 @@
 import { DurableObject } from 'cloudflare:workers';
-import { validateAnalysis } from '../src/analysis';
+import { extractModelJson, validateAnalysis } from '../src/analysis';
 import type { Feedback } from '../src/types';
 
 // A single coordinator is deliberate here: this atom is the entire public demo's
 // small shared inference budget, not application or user data.
 export class DemoBudget extends DurableObject<Env> {
+  async remaining(): Promise<number> {
+    const saved = await this.ctx.storage.get<{ day: string; count: number }>('budget');
+    return saved?.day === new Date().toISOString().slice(0, 10) ? Math.max(0, 10 - saved.count) : 10;
+  }
   async reserve(actor: string): Promise<'ok' | 'minute' | 'daily'> {
     return this.ctx.storage.transaction(async txn => {
       const day = new Date().toISOString().slice(0, 10);
@@ -29,6 +33,7 @@ function json(body: unknown, status = 200) {
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/status' && request.method === 'GET') return json({ remaining: await env.BUDGET.getByName('public-demo').remaining(), resets: '00:00 UTC' });
     if (url.pathname !== '/api/analyze') return json({ error: 'Not found' }, 404);
     if (request.method !== 'POST') return json({ error: 'Use POST to analyze feedback.' }, 405);
     const origin = request.headers.get('Origin');
@@ -53,7 +58,7 @@ export default {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${new Date().toISOString().slice(0, 10)}:${ip}`));
     const actor = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
     const reservation = await env.BUDGET.getByName('public-demo').reserve(actor);
-    if (reservation !== 'ok') return json({ error: reservation === 'daily' ? 'The shared demo has used its 10 live analyses for today. It resets at 00:00 UTC. You can still explore the sample, read evidence, save actions and export.' : 'Please wait one minute before another live analysis. Your feedback is still saved on this device.' }, 429);
+    if (reservation !== 'ok') return json({ code: reservation, error: reservation === 'daily' ? 'Today’s live AI limit is used up. It resets at 00:00 UTC. The saved AI example is fully available.' : 'Please wait one minute before another live analysis. Your feedback is still saved on this device.' }, 429);
     try {
       const output = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages: [
@@ -62,9 +67,7 @@ export default {
         ],
         max_tokens: 1200, temperature: 0.2,
       });
-      if (!output || typeof output !== 'object' || !('response' in output) || typeof output.response !== 'string') throw new Error('Invalid model response');
-      const cleaned = output.response.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
-      const analysis = validateAnalysis(JSON.parse(cleaned), feedback);
+      const analysis = validateAnalysis(extractModelJson(output), feedback);
       return json(analysis);
     } catch {
       // Do not log the submitted notes or model output.

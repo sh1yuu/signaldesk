@@ -1,0 +1,63 @@
+{
+  "summary": "Users are experiencing friction with the onboarding process, project settings, and notification system, but are delighted with the search functionality and interface simplicity. They are requesting features such as a quick checklist, sample projects, and data export options.",
+  "themes": [
+    {
+      "id": "theme:[\"Onboarding Experience\",\"Create a getting-started guide and provide a sample project for exploration.\",[\"F01\",\"F04\",\"F08\"]]",
+      "title": "Onboarding Experience",
+      "summary": "Users are struggling with understanding what to do after signing up and are requesting guidance.",
+      "action": "Create a getting-started guide and provide a sample project for exploration.",
+      "category": "Friction",
+      "evidence": [
+        "F01",
+        "F04",
+        "F08"
+      ]
+    },
+    {
+      "id": "theme:[\"Project Settings and Navigation\",\"Review the navigation and consider relocating project settings to a more prominent location.\",[\"F02\",\"F12\"]]",
+      "title": "Project Settings and Navigation",
+      "summary": "Users are having difficulty finding project settings and are expecting them to be in a more intuitive location.",
+      "action": "Review the navigation and consider relocating project settings to a more prominent location.",
+      "category": "Friction",
+      "evidence": [
+        "F02",
+        "F12"
+      ]
+    },
+    {
+      "id": "theme:[\"Data Export and Reporting\",\"Develop data export options, including CSV export, to integrate with existing reporting workflows.\",[\"F03\",\"F05\",\"F09\"]]",
+      "title": "Data Export and Reporting",
+      "summary": "Users need to export data for reporting purposes and are requesting options such as CSV export.",
+      "action": "Develop data export options, including CSV export, to integrate with existing reporting workflows.",
+      "category": "Request",
+      "evidence": [
+        "F03",
+        "F05",
+        "F09"
+      ]
+    },
+    {
+      "id": "theme:[\"Notification System\",\"Implement a daily summary notification option and allow users to customize notification settings.\",[\"F06\",\"F10\"]]",
+      "title": "Notification System",
+      "summary": "Users are experiencing notification overload and are requesting more control over notification frequency and content.",
+      "action": "Implement a daily summary notification option and allow users to customize notification settings.",
+      "category": "Friction",
+      "evidence": [
+        "F06",
+        "F10"
+      ]
+    },
+    {
+      "id": "theme:[\"Search Functionality and Interface\",\"Continue to prioritize simplicity and speed in the development of the interface and search functionality.\",[\"F07\",\"F11\"]]",
+      "title": "Search Functionality and Interface",
+      "summary": "Users are delighted with the search functionality and interface simplicity, and are requesting that it be maintained.",
+      "action": "Continue to prioritize simplicity and speed in the development of the interface and search functionality.",
+      "category": "Delight",
+      "evidence": [
+        "F07",
+        "F11"
+      ]
+    }
+  ],
+  "mode": "sample"
+}

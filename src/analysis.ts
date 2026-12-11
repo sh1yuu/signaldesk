@@ -1,4 +1,11 @@
 import type { Analysis, Feedback, Theme } from './types';
+export function extractModelJson(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || !('response' in raw)) throw new Error('Missing model response.');
+  const response = raw.response;
+  if (response && typeof response === 'object') return response;
+  if (typeof response !== 'string') throw new Error('Invalid model response.');
+  return JSON.parse(response.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, ''));
+}
 export function parseFeedback(text: string): Feedback[] {
   return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, i) => ({ id: `F${String(i + 1).padStart(2, '0')}`, text: line, source: 'Pasted note' }));
 }
@@ -17,5 +24,5 @@ export function validateAnalysis(raw: unknown, feedback: Feedback[]): Analysis {
   return { summary: value.summary, themes, mode: 'live' };
 }
 export function makeReport(analysis: Analysis, feedback: Feedback[]): string {
-  return `# Signaldesk feedback brief\n\n${analysis.mode === 'sample' ? 'Curated sample analysis. All sample feedback is fictional.' : 'AI-generated draft. Review against the original feedback.'}\n\n${analysis.summary}\n\n${analysis.themes.map(t => `## ${t.title}\n${t.summary}\n\nSuggested next step: ${t.action}\n\n${t.evidence.map(id => `- [${id}] ${feedback.find(f => f.id === id)?.text ?? 'Source unavailable'}`).join('\n')}`).join('\n\n')}\n`;
+  return `# Signaldesk feedback brief\n\n${analysis.mode === 'sample' ? 'Saved AI example. All sample feedback is fictional.' : 'AI-generated draft. Review against the original feedback.'}\n\n${analysis.summary}\n\n${analysis.themes.map(t => `## ${t.title}\n${t.summary}\n\nSuggested next step: ${t.action}\n\n${t.evidence.map(id => `- [${id}] ${feedback.find(f => f.id === id)?.text ?? 'Source unavailable'}`).join('\n')}`).join('\n\n')}\n`;
 }

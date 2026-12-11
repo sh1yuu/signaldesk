@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFeedback, validateAnalysis, makeReport } from '../src/analysis';
+import { extractModelJson, parseFeedback, validateAnalysis, makeReport } from '../src/analysis';
 import { sampleAnalysis, sampleFeedback } from '../src/data';
+test('handles Cloudflare structured JSON responses as well as fenced text', () => {
+  assert.deepEqual(extractModelJson({ response: sampleAnalysis }), sampleAnalysis);
+  assert.deepEqual(extractModelJson({ response: '```json\n' + JSON.stringify(sampleAnalysis) + '\n```' }), sampleAnalysis);
+  assert.throws(() => extractModelJson({ response: 5 }));
+});
 
 test('splits pasted feedback without treating empty lines as notes', () => {
   assert.deepEqual(parseFeedback(' First note \n\n Second note\r\n').map(f => [f.id, f.text]), [['F01', 'First note'], ['F02', 'Second note']]);
